@@ -4,7 +4,8 @@ import { useEffect, useReducer, useRef } from 'react';
 import Siren from '@/components/Siren';
 import { createEngine, won, menuById, ING, MENU, FOOD, UPGRADES, DAY_LEN } from '@/lib/engine';
 
-const FOOD_KEYS = ['Q', 'W', 'E'];
+const ING_KEYS = '1234567890asdfghjkl';
+const FOOD_KEYS = 'qwety';
 
 export default function Game() {
   const [, force] = useReducer((x) => x + 1, 0);
@@ -49,8 +50,9 @@ export default function Game() {
         return;
       }
       const k = e.key;
-      if (/^[1-9]$/.test(k)) { const ing = eng.neededIngs()[+k - 1]; if (ing) eng.addIng(ing); }
-      else if (k.length === 1 && 'qwe'.includes(k.toLowerCase())) { const f = g.S.food['qwe'.indexOf(k.toLowerCase())]; if (f) eng.addFood(f); }
+      const lk = k.length === 1 ? k.toLowerCase() : '';
+      if (lk && ING_KEYS.includes(lk)) { const ing = eng.neededIngs()[ING_KEYS.indexOf(lk)]; if (ing) eng.addIng(ing); }
+      else if (lk && FOOD_KEYS.includes(lk)) { const f = g.S.food[FOOD_KEYS.indexOf(lk)]; if (f) eng.addFood(f); }
       else if (k === ' ' || k === 'Enter') { e.preventDefault(); eng.serve(); }
       else if (k === 'x' || k === 'X' || k === 'Backspace') eng.trash();
       else if (k === 'ArrowLeft') eng.moveSel(-1);
@@ -98,7 +100,8 @@ export default function Game() {
         <div className="event">오늘: {D.ev.n}</div>
         <div className="menuboard">
           <b>MENU</b>
-          {S.menu.map((id) => { const m = menuById(id); return <div key={id}>{m.n} {(m.p * eng.priceMul() / 1000).toFixed(1)}</div>; })}
+          {S.menu.slice(-4).map((id) => { const m = menuById(id); return <div key={id}>{m.n} {(m.p * eng.priceMul() / 1000).toFixed(1)}</div>; })}
+          {S.menu.length > 4 && <div className="more">외 {S.menu.length - 4}종 · 📖 레시피</div>}
         </div>
         <div className="queue">
           {D.queue.length === 0 && (
@@ -145,12 +148,12 @@ export default function Game() {
           <div className="ings">
             {ings.map((k, i) => (
               <button key={k} className="ing" onClick={() => eng.addIng(k)}>
-                <span className="e">{ING[k].e}</span>{ING[k].n}<kbd>{i < 9 ? i + 1 : ''}</kbd>
+                <span className="e">{ING[k].e}</span>{ING[k].n}<kbd>{(ING_KEYS[i] || '').toUpperCase()}</kbd>
               </button>
             ))}
             {S.food.map((k, j) => (
               <button key={k} className="ing food" onClick={() => eng.addFood(k)}>
-                <span className="e">{FOOD[k].e}</span>{FOOD[k].n}<kbd>{FOOD_KEYS[j]}</kbd>
+                <span className="e">{FOOD[k].e}</span>{FOOD[k].n}<kbd>{(FOOD_KEYS[j] || '').toUpperCase()}</kbd>
               </button>
             ))}
           </div>
@@ -259,14 +262,14 @@ function Modal({ eng }) {
           label={maxed ? '최대' : won(cost)} disabled={maxed || S.money < cost} onBuy={() => eng.buy('up', k)} />;
       });
     } else if (g.shopTab === 'menu') {
-      items = MENU.filter((m) => m.cost).map((m) => {
+      items = MENU.filter((m) => m.cost).sort((a, b) => a.cost - b.cost).map((m) => {
         const has = S.menu.includes(m.id);
         const rec = Object.entries(m.r).map(([k, n]) => ING[k].e.repeat(n)).join(' ');
         return <ShopItem key={m.id} e={m.iced ? '🥤' : '☕'} name={m.n} desc={`${rec} · 판매가 ${won(m.p)}`}
           label={has ? '출시됨' : won(m.cost)} disabled={has || S.money < m.cost} onBuy={() => eng.buy('menu', m.id)} />;
       });
     } else {
-      items = Object.entries(FOOD).map(([k, f]) => {
+      items = Object.entries(FOOD).sort((a, b) => a[1].cost - b[1].cost).map(([k, f]) => {
         const has = S.food.includes(k);
         return <ShopItem key={k} e={f.e} name={f.n} desc={`음료와 함께 주문해요 · 판매가 ${won(f.p)}`}
           label={has ? '입고됨' : won(f.cost)} disabled={has || S.money < f.cost} onBuy={() => eng.buy('food', k)} />;

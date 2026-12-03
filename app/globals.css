@@ -46,6 +46,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   repeating-linear-gradient(90deg,var(--oak) 0 38px,var(--oak-light) 38px 40px) bottom/100% 28% no-repeat;
   min-height:250px;padding:14px 12px 0}
 .menuboard{position:absolute;top:10px;right:12px;background:var(--roast);color:var(--paper);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.5;max-width:46%;opacity:.92}
+.menuboard .more{opacity:.7;font-size:11px}
 .menuboard b{font-family:var(--display);font-weight:400;color:var(--crema)}
 .event{display:inline-block;background:var(--paper);border:2px dashed var(--apron);border-radius:999px;padding:3px 12px;font-size:13px;margin-bottom:8px}
 .queue{display:flex;gap:10px;align-items:flex-end;min-height:190px;flex-wrap:wrap;padding-bottom:12px}
